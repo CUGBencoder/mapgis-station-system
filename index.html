@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>基于MapGIS的集输站场信息管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .navbar {
+            background-color: #28a745;
+        }
+        .navbar-brand {
+            color: white;
+            font-weight: bold;
+        }
+        .nav-link {
+            color: white;
+        }
+        .nav-link:hover {
+            color: #f8f9fa;
+        }
+        .nav-link.active {
+            color: #f8f9fa;
+            font-weight: bold;
+        }
+        .user-info {
+            color: white;
+            display: flex;
+            align-items: center;
+        }
+        .user-info img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        .content {
+            margin-top: 80px;
+            padding: 20px;
+        }
+        .welcome-section {
+            background: #f8f9fa;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .welcome-section h1 {
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+        .stats-cards {
+            margin-top: 30px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .stat-card h3 {
+            color: #28a745;
+            font-size: 1.5rem;
+        }
+        .stat-card p {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #343a40;
+        }
+        .sidebar {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            height: 100%;
+        }
+        .sidebar h4 {
+            margin-bottom: 20px;
+            color: #28a745;
+        }
+        .tree {
+            list-style: none;
+            padding: 0;
+        }
+        .tree li {
+            margin-bottom: 5px;
+        }
+        .tree a {
+            text-decoration: none;
+            color: #343a40;
+            display: block;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        .tree a:hover {
+            background: #e9ecef;
+        }
+        .tree a.active {
+            background: #28a745;
+            color: white;
+        }
+        .main-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .main-content h2 {
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+        .device-table,
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .device-table th,
+        .device-table td,
+        .user-table th,
+        .user-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .device-table th,
+        .user-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        .device-table tr:hover,
+        .user-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        .btn-add,
+        .btn-refresh {
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+        }
+        .form-actions {
+            margin-top: 20px;
+        }
+        .form-actions button {
+            margin-right: 10px;
+        }
+        .map-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            height: 100%;
+        }
+        .map-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .map-header h4 {
+            color: #28a745;
+        }
+        .map-area {
+            width: 100%;
+            height: 500px;
+            background: url('https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=satellite%20map%20with%20oil%20field%20facilities%20markers&image_size=landscape_16_9');
+            background-size: cover;
+            background-position: center;
+            border-radius: 8px;
+            position: relative;
+        }
+        .device-marker {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 10px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .device-marker:hover {
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        .device-marker.heater {
+            border-left: 4px solid #ff0000;
+        }
+        .device-marker.valve {
+            border-left: 4px solid #0000ff;
+        }
+        .alert-high {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .alert-low {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        .pagination {
+            margin-top: 20px;
+            justify-content: center;
+        }
+        .login-container {
+            width: 400px;
+            padding: 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin: 100px auto;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .login-header h1 {
+            color: #28a745;
+            font-size: 1.5rem;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+        #heater-fields {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div id="login-page" class="page active">
+        <div class="login-container">
+            <div class="login-header">
+                <h1>基于MapGIS的集输站场信息管理系统</h1>
+            </div>
+            <form id="login-form">
+                <div class="mb-3">
+                    <label for="username" class="form-label">用户名</label>
+                    <input type="text" class="form-control" id="username" name="username" required>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">密码</label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-success w-100">登录</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 主应用页面 -->
+    <div id="app" class="page">
+        <!-- 导航栏 -->
+        <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#" data-page="index">基于MapGIS的集输站场信息管理系统</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" data-page="index">系统首页</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-page="device-operation">设备操作</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-page="device-info">设备信息</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-page="device-monitoring">设备状态监测</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-page="user-management">用户管理</a>
+                        </li>
+                    </ul>
+                    <div class="user-info">
+                        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=user%20avatar%20professional%20icon&image_size=square" alt="用户头像">
+                        <span id="current-user"></span>
+                        <div class="dropdown">
+                            <button class="btn btn-outline-light dropdown-toggle ms-2" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                <li><a class="dropdown-item" href="#">个人信息</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" id="logout-btn">退出登录</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 内容区域 -->
+        <div class="content">
+            <!-- 首页 -->
+            <div id="index" class="page active">
+                <div class="welcome-section">
+                    <h1>欢迎使用集输站场信息管理系统</h1>
+                    <p>本系统基于MapGIS平台，实现集输站场的设备信息管理、操作控制和状态监测。</p>
+                    <p id="user-info"></p>
+                </div>
+
+                <div class="stats-cards row">
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h3>设备总数</h3>
+                            <p id="total-devices">8</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h3>加热炉数量</h3>
+                            <p id="heater-count">3</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h3>阀组数量</h3>
+                            <p id="valve-count">5</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h3>预警设备</h3>
+                            <p id="alert-count">1</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设备操作页面 -->
+            <div id="device-operation" class="page">
+                <div class="container-fluid">
+                    <div class="row">
+                        <!-- 左侧树型目录 -->
+                        <div class="col-md-3">
+                            <div class="sidebar">
+                                <h4>集输站场设备</h4>
+                                <ul class="tree">
+                                    <li>
+                                        <a href="#" class="tree-node" data-type="all">集输站场设备</a>
+                                        <ul class="tree">
+                                            <li>
+                                                <a href="#" class="tree-node" data-type="valve">阀组</a>
+                                                <ul class="tree">
+                                                    <li><a href="#" class="tree-node" data-block="帅垛" data-type="valve">帅垛</a>
+                                                        <ul class="tree">
+                                                            <li><a href="#" class="tree-node" data-device="M050101">帅803阀组</a></li>
+                                                            <li><a href="#" class="tree-node" data-device="M050102">帅1-16阀组</a></li>
+                                                        </ul>
+                                                    </li>
+                                                    <li><a href="#" class="tree-node" data-block="溱潼" data-type="valve">溱潼</a>
+                                                        <ul class="tree">
+                                                            <li><a href="#" class="tree-node" data-device="M050201">溱东项阀组</a></li>
+                                                            <li><a href="#" class="tree-node" data-device="M050301">溱贝阀组</a></li>
+                                                        </ul>
+                                                    </li>
+                                                    <li><a href="#" class="tree-node" data-block="广山" data-type="valve">广山</a>
+                                                        <ul class="tree">
+                                                            <li><a href="#" class="tree-node" data-device="M050302">广1-1阀组</a></li>
+                                                        </ul>
+                                                    </li>
+                                                </ul>
+                                            </li>
+                                            <li>
+                                                <a href="#" class="tree-node" data-type="heater">加热炉</a>
+                                                <ul class="tree">
+                                                    <li><a href="#" class="tree-node" data-block="广山" data-type="heater">广山</a>
+                                                        <ul class="tree">
+                                                            <li><a href="#" class="tree-node" data-device="M040101">广1-2加热炉</a></li>
+                                                        </ul>
+                                                    </li>
+                                                    <li><a href="#" class="tree-node" data-block="溱潼" data-type="heater">溱潼</a>
+                                                        <ul class="tree">
+                                                            <li><a href="#" class="tree-node" data-device="M040201">溱东3加热炉</a></li>
+                                                        </ul>
+                                                    </li>
+                                                    <li><a href="#" class="tree-node" data-block="帅垛" data-type="heater">帅垛</a>
+                                                        <ul class="tree">
+                                                            <li><a href="#" class="tree-node" data-device="M040302">帅1-17加热炉</a></li>
+                                                        </ul>
+                                                    </li>
+                                                </ul>
+                                            </li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <!-- 右侧地图和设备控制 -->
+                        <div class="col-md-9">
+                            <div class="map-container">
+                                <div class="map-header">
+                                    <h4>设备位置与状态</h4>
+                                    <div>
+                                        <button class="btn btn-success btn-sm" id="refresh-map">更新</button>
+                                        <button class="btn btn-primary btn-sm" id="zoom-in">放大</button>
+                                        <button class="btn btn-primary btn-sm" id="zoom-out">缩小</button>
+                                    </div>
+                                </div>
+                                <div class="map-area" id="map-area">
+                                    <!-- 设备标记将通过 JavaScript 动态生成 -->
+                                </div>
+                                
+                                <!-- 设备控制面板 -->
+                                <div class="device-control-panel mt-4" id="device-control-panel" style="display: none;">
+                                    <h5>设备控制</h5>
+                                    <div class="card p-3">
+                                        <div class="form-group">
+                                            <label for="device-status">设备状态</label>
+                                            <select id="device-status" class="form-control">
+                                                <option value="running">运行中</option>
+                                                <option value="stopped">已停止</option>
+                                                <option value="maintenance">维护中</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" id="heater-controls" style="display: none;">
+                                            <label for="temperature-setting">温度设置</label>
+                                            <input type="number" id="temperature-setting" class="form-control" step="0.1">
+                                        </div>
+                                        <div class="form-group" id="valve-controls" style="display: none;">
+                                            <label for="pressure-setting">压力设置</label>
+                                            <input type="number" id="pressure-setting" class="form-control" step="0.1">
+                                        </div>
+                                        <div class="form-actions mt-3">
+                                            <button class="btn btn-success" id="apply-settings">应用设置</button>
+                                            <button class="btn btn-secondary" id="cancel-control">取消</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 设备信息页面 -->
+            <div id="device-info" class="page">
+                <div class="main-content">
+                    <h2>设备地理位置统计表</h2>
+                    <button class="btn btn-success btn-add" id="add-device-btn">添加设备</button>
+                    <table class="device-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>类型</th>
+                                <th>编号</th>
+                                <th>区块</th>
+                                <th>经度</th>
+                                <th>纬度</th>
+                                <th>地址</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="device-table-body">
+                            <!-- 设备数据将通过 JavaScript 动态生成 -->
+                        </tbody>
+                    </table>
+                    <!-- 分页 -->
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination">
+                            <li class="page-item"><a class="page-link" href="#">1</a></li>
+                            <li class="page-item"><a class="page-link" href="#">2</a></li>
+                            <li class="page-item"><a class="page-link" href="#">3</a></li>
+                            <li class="page-item"><a class="page-link" href="#">4</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- 添加设备页面 -->
+            <div id="add-device" class="page">
+                <div class="main-content">
+                    <h2>添加设备信息</h2>
+                    <form id="add-device-form">
+                        <div class="form-group">
+                            <label for="device-id">设备ID</label>
+                            <input type="text" id="device-id" name="id" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="device-type">设备类型</label>
+                            <select id="device-type" name="type" class="form-control" onchange="toggleHeaterFields()">
+                                <option value="加热炉">加热炉</option>
+                                <option value="阀组">阀组</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="device-name">设备名称</label>
+                            <input type="text" id="device-name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="device-block">区块</label>
+                            <input type="text" id="device-block" name="block" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="device-latitude">纬度</label>
+                            <input type="number" id="device-latitude" name="latitude" step="0.0000001" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="device-longitude">经度</label>
+                            <input type="number" id="device-longitude" name="longitude" step="0.0000001" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="device-location">地理位置</label>
+                            <input type="text" id="device-location" name="location" required>
+                        </div>
+                        <!-- 加热炉特有字段 -->
+                        <div id="heater-fields">
+                            <div class="form-group">
+                                <label for="device-temperature">当前温度</label>
+                                <input type="number" id="device-temperature" name="temperature" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="device-temp-min">温度下限</label>
+                                <input type="number" id="device-temp-min" name="temp_min" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="device-temp-max">温度上限</label>
+                                <input type="number" id="device-temp-max" name="temp_max" step="0.01">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-success">添加</button>
+                            <button type="button" class="btn btn-secondary" id="cancel-add-device">取消</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 设备状态监测页面 -->
+            <div id="device-monitoring" class="page">
+                <div class="main-content">
+                    <h2>设备预警统计表（加热炉）</h2>
+                    <button class="btn btn-success btn-refresh">刷新数据</button>
+                    <table class="device-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>类型</th>
+                                <th>编号</th>
+                                <th>区块</th>
+                                <th>温度</th>
+                                <th>温度下限</th>
+                                <th>温度上限</th>
+                                <th>经度</th>
+                                <th>纬度</th>
+                                <th>地理位置</th>
+                            </tr>
+                        </thead>
+                        <tbody id="heater-table-body">
+                            <!-- 加热炉数据将通过 JavaScript 动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 用户管理页面 -->
+            <div id="user-management" class="page">
+                <div class="container-fluid">
+                    <div class="row">
+                        <!-- 左侧 sidebar -->
+                        <div class="col-md-3">
+                            <div class="sidebar">
+                                <h4>用户管理</h4>
+                                <ul>
+                                    <li><a href="#" class="active">添加用户信息</a></li>
+                                    <li><a href="#">显示用户信息</a></li>
+                                    <li><a href="#">修改用户信息</a></li>
+                                    <li><a href="#">删除用户信息</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <!-- 右侧内容 -->
+                        <div class="col-md-9">
+                            <div class="main-content">
+                                <h2>集输站场信息管理系统添加用户信息</h2>
+                                <button class="btn btn-success btn-add" id="add-user-btn">添加用户</button>
+                                <table class="user-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>用户名</th>
+                                            <th>角色</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="user-table-body">
+                                        <!-- 用户数据将通过 JavaScript 动态生成 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 添加用户页面 -->
+            <div id="add-user" class="page">
+                <div class="container-fluid">
+                    <div class="row">
+                        <!-- 左侧 sidebar -->
+                        <div class="col-md-3">
+                            <div class="sidebar">
+                                <h4>用户管理</h4>
+                                <ul>
+                                    <li><a href="#" class="active">添加用户信息</a></li>
+                                    <li><a href="#">显示用户信息</a></li>
+                                    <li><a href="#">修改用户信息</a></li>
+                                    <li><a href="#">删除用户信息</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <!-- 右侧内容 -->
+                        <div class="col-md-9">
+                            <div class="main-content">
+                                <h2>集输站场信息管理系统添加用户信息</h2>
+                                <form id="add-user-form">
+                                    <div class="form-group">
+                                        <label for="new-username">用户名</label>
+                                        <input type="text" id="new-username" name="username" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="new-password">密码</label>
+                                        <input type="password" id="new-password" name="password" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="new-role">角色</label>
+                                        <select id="new-role" name="role" class="form-control">
+                                            <option value="admin">管理员</option>
+                                            <option value="user">普通用户</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn btn-success">添加</button>
+                                        <button type="button" class="btn btn-secondary" id="cancel-add-user">取消</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 初始化数据
+        function initData() {
+            // 检查本地存储是否有数据
+            if (!localStorage.getItem('users')) {
+                const users = [
+                    {id: 1, username: 'admin', password: 'admin', role: 'admin'},
+                    {id: 2, username: 'user', password: 'user', role: 'user'}
+                ];
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+            
+            if (!localStorage.getItem('devices')) {
+                const devices = [
+                    {id: 'M040101', type: '加热炉', name: '广1-2加热炉', block: '广山', latitude: 32.8185388, longitude: 120.2427861, location: '江苏省东台市五烈镇', temperature: 72.03, temp_min: 80, temp_max: 90},
+                    {id: 'M040201', type: '加热炉', name: '溱东3加热炉', block: '溱潼', latitude: 32.7857206, longitude: 120.1840153, location: '江苏省泰州市兴化市戴南镇', temperature: 70.89, temp_min: 80, temp_max: 90},
+                    {id: 'M040302', type: '加热炉', name: '帅1-17加热炉', block: '帅垛', latitude: 32.74228999, longitude: 120.0298042, location: '江苏省泰州市兴化市周庄镇', temperature: 90.88, temp_min: 80, temp_max: 90},
+                    {id: 'M050101', type: '阀组', name: '帅803阀组', block: '帅垛', latitude: 32.75991945, longitude: 120.1740294, location: '江苏省泰州市兴化市周庄镇邬家村'},
+                    {id: 'M050102', type: '阀组', name: '帅1-16阀组', block: '帅垛', latitude: 32.74372764, longitude: 120.0287413, location: '江苏省泰州市兴化市周庄镇'},
+                    {id: 'M050201', type: '阀组', name: '溱东项阀组', block: '溱潼', latitude: 32.7857206, longitude: 120.1840153, location: '江苏省泰州市兴化市戴南镇'},
+                    {id: 'M050301', type: '阀组', name: '溱贝阀组', block: '溱潼', latitude: 32.81626179, longitude: 120.2426761, location: '江苏省东台市五烈镇'},
+                    {id: 'M050302', type: '阀组', name: '广1-1阀组', block: '广山', latitude: 32.8185388, longitude: 120.2427861, location: '江苏省东台市五烈镇'}
+                ];
+                localStorage.setItem('devices', JSON.stringify(devices));
+            }
+        }
+
+        // 页面切换功能
+        function setupPageNavigation() {
+            const navLinks = document.querySelectorAll('[data-page]');
+            // 只选择#app容器内的page元素
+            const pages = document.querySelectorAll('#app .page');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetPage = this.getAttribute('data-page');
+
+                    // 隐藏所有页面
+                    pages.forEach(page => {
+                        page.classList.remove('active');
+                    });
+
+                    // 显示目标页面
+                    document.getElementById(targetPage).classList.add('active');
+
+                    // 更新导航栏激活状态
+                    navLinks.forEach(navLink => {
+                        if (navLink.getAttribute('data-page') === targetPage) {
+                            navLink.classList.add('active');
+                        } else {
+                            navLink.classList.remove('active');
+                        }
+                    });
+
+                    // 滚动到页面顶部
+                    window.scrollTo(0, 0);
+                });
+            });
+        }
+
+        // 登录功能
+        function setupLogin() {
+            const loginForm = document.getElementById('login-form');
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                const users = JSON.parse(localStorage.getItem('users'));
+                const user = users.find(u => u.username === username && u.password === password);
+                
+                if (user) {
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    document.getElementById('login-page').classList.remove('active');
+                    document.getElementById('app').classList.add('active');
+                    document.getElementById('current-user').textContent = user.username;
+                    document.getElementById('user-info').textContent = `当前登录用户：${user.username} (${user.role})`;
+                } else {
+                    alert('用户名或密码错误');
+                }
+            });
+
+            // 退出登录
+            document.getElementById('logout-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                localStorage.removeItem('currentUser');
+                document.getElementById('app').classList.remove('active');
+                document.getElementById('login-page').classList.add('active');
+            });
+        }
+
+        // 设备信息管理
+        function setupDeviceManagement() {
+            // 加载设备列表
+            function loadDevices() {
+                const devices = JSON.parse(localStorage.getItem('devices'));
+                const deviceTableBody = document.getElementById('device-table-body');
+                deviceTableBody.innerHTML = '';
+                
+                devices.forEach(device => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${device.id}</td>
+                        <td>${device.type}</td>
+                        <td>${device.name}</td>
+                        <td>${device.block}</td>
+                        <td>${device.longitude}</td>
+                        <td>${device.latitude}</td>
+                        <td>${device.location}</td>
+                        <td>
+                            <button class="btn btn-primary btn-sm edit-device" data-id="${device.id}">编辑</button>
+                            <button class="btn btn-danger btn-sm delete-device" data-id="${device.id}">删除</button>
+                        </td>
+                    `;
+                    deviceTableBody.appendChild(row);
+                });
+
+                // 绑定编辑和删除事件
+                document.querySelectorAll('.edit-device').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const deviceId = this.getAttribute('data-id');
+                        editDevice(deviceId);
+                    });
+                });
+
+                document.querySelectorAll('.delete-device').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const deviceId = this.getAttribute('data-id');
+                        deleteDevice(deviceId);
+                    });
+                });
+            }
+
+            // 编辑设备
+            function editDevice(deviceId) {
+                const devices = JSON.parse(localStorage.getItem('devices'));
+                const device = devices.find(d => d.id === deviceId);
+                if (!device) return;
+
+                // 填充表单
+                document.getElementById('device-id').value = device.id;
+                document.getElementById('device-type').value = device.type;
+                document.getElementById('device-name').value = device.name;
+                document.getElementById('device-block').value = device.block;
+                document.getElementById('device-latitude').value = device.latitude;
+                document.getElementById('device-longitude').value = device.longitude;
+                document.getElementById('device-location').value = device.location;
+
+                // 显示加热炉特有字段
+                if (device.type === '加热炉') {
+                    document.getElementById('heater-fields').style.display = 'block';
+                    document.getElementById('device-temperature').value = device.temperature || '';
+                    document.getElementById('device-temp-min').value = device.temp_min || '';
+                    document.getElementById('device-temp-max').value = device.temp_max || '';
+                } else {
+                    document.getElementById('heater-fields').style.display = 'none';
+                }
+
+                // 切换到添加设备页面（复用）
+                document.getElementById('device-info').classList.remove('active');
+                document.getElementById('add-device').classList.add('active');
+                document.querySelector('#add-device h2').textContent = '编辑设备信息';
+                document.querySelector('#add-device-form button[type="submit"]').textContent = '保存';
+                document.getElementById('add-device-form').setAttribute('data-mode', 'edit');
+                document.getElementById('add-device-form').setAttribute('data-id', deviceId);
+            }
+
+            // 删除设备
+            function deleteDevice(deviceId) {
+                if (confirm('确定要删除该设备吗？')) {
+                    let devices = JSON.parse(localStorage.getItem('devices'));
+                    devices = devices.filter(d => d.id !== deviceId);
+                    localStorage.setItem('devices', JSON.stringify(devices));
+                    loadDevices();
+                    loadHeaters();
+                    updateStats();
+                }
+            }
+
+            // 加载加热炉列表
+            function loadHeaters() {
+                const devices = JSON.parse(localStorage.getItem('devices'));
+                const heaters = devices.filter(device => device.type === '加热炉');
+                const heaterTableBody = document.getElementById('heater-table-body');
+                heaterTableBody.innerHTML = '';
+                
+                heaters.forEach(heater => {
+                    const row = document.createElement('tr');
+                    if (heater.temperature > heater.temp_max) {
+                        row.className = 'alert-high';
+                    } else if (heater.temperature < heater.temp_min) {
+                        row.className = 'alert-low';
+                    }
+                    row.innerHTML = `
+                        <td>${heater.id}</td>
+                        <td>${heater.type}</td>
+                        <td>${heater.name}</td>
+                        <td>${heater.block}</td>
+                        <td>${heater.temperature}</td>
+                        <td>${heater.temp_min}</td>
+                        <td>${heater.temp_max}</td>
+                        <td>${heater.longitude}</td>
+                        <td>${heater.latitude}</td>
+                        <td>${heater.location}</td>
+                    `;
+                    heaterTableBody.appendChild(row);
+                });
+            }
+
+            // 添加设备
+            document.getElementById('add-device-btn').addEventListener('click', function() {
+                // 重置表单
+                document.getElementById('add-device-form').reset();
+                document.getElementById('heater-fields').style.display = 'none';
+                document.querySelector('#add-device h2').textContent = '添加设备信息';
+                document.querySelector('#add-device-form button[type="submit"]').textContent = '添加';
+                document.getElementById('add-device-form').setAttribute('data-mode', 'add');
+                document.getElementById('add-device-form').removeAttribute('data-id');
+                
+                document.getElementById('device-info').classList.remove('active');
+                document.getElementById('add-device').classList.add('active');
+            });
+
+            document.getElementById('cancel-add-device').addEventListener('click', function() {
+                document.getElementById('add-device').classList.remove('active');
+                document.getElementById('device-info').classList.add('active');
+            });
+
+            document.getElementById('add-device-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const devices = JSON.parse(localStorage.getItem('devices'));
+                const mode = this.getAttribute('data-mode');
+                
+                const deviceData = {
+                    id: document.getElementById('device-id').value,
+                    type: document.getElementById('device-type').value,
+                    name: document.getElementById('device-name').value,
+                    block: document.getElementById('device-block').value,
+                    latitude: parseFloat(document.getElementById('device-latitude').value),
+                    longitude: parseFloat(document.getElementById('device-longitude').value),
+                    location: document.getElementById('device-location').value
+                };
+                
+                if (deviceData.type === '加热炉') {
+                    deviceData.temperature = parseFloat(document.getElementById('device-temperature').value);
+                    deviceData.temp_min = parseFloat(document.getElementById('device-temp-min').value);
+                    deviceData.temp_max = parseFloat(document.getElementById('device-temp-max').value);
+                }
+                
+                if (mode === 'add') {
+                    devices.push(deviceData);
+                } else if (mode === 'edit') {
+                    const deviceId = this.getAttribute('data-id');
+                    const index = devices.findIndex(d => d.id === deviceId);
+                    if (index !== -1) {
+                        devices[index] = deviceData;
+                    }
+                }
+                
+                localStorage.setItem('devices', JSON.stringify(devices));
+                
+                // 重置表单
+                document.getElementById('add-device-form').reset();
+                
+                // 返回设备列表
+                document.getElementById('add-device').classList.remove('active');
+                document.getElementById('device-info').classList.add('active');
+                loadDevices();
+                loadHeaters();
+                updateStats();
+            });
+
+            // 刷新数据按钮
+            document.querySelector('.btn-refresh').addEventListener('click', function() {
+                loadHeaters();
+                // 模拟实时数据更新
+                updateRealTimeData();
+            });
+
+            // 模拟实时数据更新
+            function updateRealTimeData() {
+                const devices = JSON.parse(localStorage.getItem('devices'));
+                devices.forEach(device => {
+                    if (device.type === '加热炉') {
+                        // 模拟温度波动
+                        device.temperature += (Math.random() - 0.5) * 2;
+                        device.temperature = parseFloat(device.temperature.toFixed(2));
+                    }
+                });
+                localStorage.setItem('devices', JSON.stringify(devices));
+                loadHeaters();
+                updateStats();
+            }
+
+            // 加载设备数据
+            loadDevices();
+            loadHeaters();
+        }
+
+        // 用户管理
+        function setupUserManagement() {
+            // 加载用户列表
+            function loadUsers() {
+                const users = JSON.parse(localStorage.getItem('users'));
+                const userTableBody = document.getElementById('user-table-body');
+                userTableBody.innerHTML = '';
+                
+                users.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${user.id}</td>
+                        <td>${user.username}</td>
+                        <td>${user.role}</td>
+                        <td>
+                            <button class="btn btn-primary btn-sm edit-user" data-id="${user.id}">编辑</button>
+                            <button class="btn btn-danger btn-sm delete-user" data-id="${user.id}">删除</button>
+                        </td>
+                    `;
+                    userTableBody.appendChild(row);
+                });
+
+                // 绑定编辑和删除事件
+                document.querySelectorAll('.edit-user').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const userId = this.getAttribute('data-id');
+                        editUser(userId);
+                    });
+                });
+
+                document.querySelectorAll('.delete-user').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const userId = this.getAttribute('data-id');
+                        deleteUser(userId);
+                    });
+                });
+            }
+
+            // 编辑用户
+            function editUser(userId) {
+                const users = JSON.parse(localStorage.getItem('users'));
+                const user = users.find(u => u.id == userId);
+                if (!user) return;
+
+                // 填充表单
+                document.getElementById('new-username').value = user.username;
+                document.getElementById('new-password').value = user.password;
+                document.getElementById('new-role').value = user.role;
+
+                // 切换到添加用户页面（复用）
+                document.getElementById('user-management').classList.remove('active');
+                document.getElementById('add-user').classList.add('active');
+                document.querySelector('#add-user h2').textContent = '编辑用户信息';
+                document.querySelector('#add-user-form button[type="submit"]').textContent = '保存';
+                document.getElementById('add-user-form').setAttribute('data-mode', 'edit');
+                document.getElementById('add-user-form').setAttribute('data-id', userId);
+            }
+
+            // 删除用户
+            function deleteUser(userId) {
+                if (confirm('确定要删除该用户吗？')) {
+                    let users = JSON.parse(localStorage.getItem('users'));
+                    users = users.filter(u => u.id != userId);
+                    localStorage.setItem('users', JSON.stringify(users));
+                    loadUsers();
+                }
+            }
+
+            // 添加用户
+            document.getElementById('add-user-btn').addEventListener('click', function() {
+                // 重置表单
+                document.getElementById('add-user-form').reset();
+                document.querySelector('#add-user h2').textContent = '添加用户信息';
+                document.querySelector('#add-user-form button[type="submit"]').textContent = '添加';
+                document.getElementById('add-user-form').setAttribute('data-mode', 'add');
+                document.getElementById('add-user-form').removeAttribute('data-id');
+                
+                document.getElementById('user-management').classList.remove('active');
+                document.getElementById('add-user').classList.add('active');
+            });
+
+            document.getElementById('cancel-add-user').addEventListener('click', function() {
+                document.getElementById('add-user').classList.remove('active');
+                document.getElementById('user-management').classList.add('active');
+            });
+
+            document.getElementById('add-user-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const users = JSON.parse(localStorage.getItem('users'));
+                const mode = this.getAttribute('data-mode');
+                
+                const userData = {
+                    username: document.getElementById('new-username').value,
+                    password: document.getElementById('new-password').value,
+                    role: document.getElementById('new-role').value
+                };
+                
+                if (mode === 'add') {
+                    userData.id = users.length + 1;
+                    users.push(userData);
+                } else if (mode === 'edit') {
+                    const userId = this.getAttribute('data-id');
+                    const index = users.findIndex(u => u.id == userId);
+                    if (index !== -1) {
+                        userData.id = parseInt(userId);
+                        users[index] = userData;
+                    }
+                }
+                
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                // 重置表单
+                document.getElementById('add-user-form').reset();
+                
+                // 返回用户列表
+                document.getElementById('add-user').classList.remove('active');
+                document.getElementById('user-management').classList.add('active');
+                loadUsers();
+            });
+
+            // 加载用户数据
+            loadUsers();
+        }
+
+        // 更新统计数据
+        function updateStats() {
+            const devices = JSON.parse(localStorage.getItem('devices'));
+            const heaters = devices.filter(device => device.type === '加热炉');
+            const valves = devices.filter(device => device.type === '阀组');
+            const alerts = heaters.filter(heater => heater.temperature > heater.temp_max || heater.temperature < heater.temp_min);
+            
+            document.getElementById('total-devices').textContent = devices.length;
+            document.getElementById('heater-count').textContent = heaters.length;
+            document.getElementById('valve-count').textContent = valves.length;
+            document.getElementById('alert-count').textContent = alerts.length;
+        }
+
+        // 加热炉字段切换
+        function toggleHeaterFields() {
+            const type = document.getElementById('device-type').value;
+            const heaterFields = document.getElementById('heater-fields');
+            if (type === '加热炉') {
+                heaterFields.style.display = 'block';
+            } else {
+                heaterFields.style.display = 'none';
+            }
+        }
+
+        // 设备操作模块
+        function setupDeviceOperation() {
+            // 生成设备标记
+            function generateDeviceMarkers() {
+                const devices = JSON.parse(localStorage.getItem('devices'));
+                const mapArea = document.getElementById('map-area');
+                mapArea.innerHTML = '';
+                
+                devices.forEach(device => {
+                    const marker = document.createElement('div');
+                    marker.className = `device-marker ${device.type === '加热炉' ? 'heater' : 'valve'}`;
+                    
+                    // 生成随机位置（实际应用中应根据经纬度计算）
+                    const top = Math.random() * 80 + 10;
+                    const left = Math.random() * 80 + 10;
+                    marker.style.top = `${top}%`;
+                    marker.style.left = `${left}%`;
+                    
+                    // 显示设备信息
+                    let info = `${device.name}<br>`;
+                    if (device.type === '加热炉') {
+                        info += `温度: ${device.temperature}°C`;
+                    } else {
+                        info += `压力: ${device.pressure || 'N/A'}MPa`;
+                    }
+                    marker.innerHTML = info;
+                    
+                    // 点击设备标记显示控制面板
+                    marker.addEventListener('click', function() {
+                        showDeviceControl(device);
+                    });
+                    
+                    mapArea.appendChild(marker);
+                });
+            }
+
+            // 显示设备控制面板
+            function showDeviceControl(device) {
+                const controlPanel = document.getElementById('device-control-panel');
+                const heaterControls = document.getElementById('heater-controls');
+                const valveControls = document.getElementById('valve-controls');
+                
+                // 显示控制面板
+                controlPanel.style.display = 'block';
+                
+                // 根据设备类型显示相应的控制项
+                if (device.type === '加热炉') {
+                    heaterControls.style.display = 'block';
+                    valveControls.style.display = 'none';
+                    document.getElementById('temperature-setting').value = device.temperature || 80;
+                } else {
+                    heaterControls.style.display = 'none';
+                    valveControls.style.display = 'block';
+                    document.getElementById('pressure-setting').value = device.pressure || 15;
+                }
+                
+                // 保存当前设备ID
+                controlPanel.setAttribute('data-device-id', device.id);
+            }
+
+            // 应用设备设置
+            document.getElementById('apply-settings').addEventListener('click', function() {
+                const controlPanel = document.getElementById('device-control-panel');
+                const deviceId = controlPanel.getAttribute('data-device-id');
+                const devices = JSON.parse(localStorage.getItem('devices'));
+                const device = devices.find(d => d.id === deviceId);
+                
+                if (device) {
+                    // 更新设备状态
+                    device.status = document.getElementById('device-status').value;
+                    
+                    // 更新设备参数
+                    if (device.type === '加热炉') {
+                        device.temperature = parseFloat(document.getElementById('temperature-setting').value);
+                    } else {
+                        device.pressure = parseFloat(document.getElementById('pressure-setting').value);
+                    }
+                    
+                    localStorage.setItem('devices', JSON.stringify(devices));
+                    generateDeviceMarkers();
+                    alert('设备设置已应用');
+                }
+            });
+
+            // 取消控制
+            document.getElementById('cancel-control').addEventListener('click', function() {
+                document.getElementById('device-control-panel').style.display = 'none';
+            });
+
+            // 刷新地图
+            document.getElementById('refresh-map').addEventListener('click', function() {
+                generateDeviceMarkers();
+            });
+
+            // 地图缩放
+            let zoomLevel = 1;
+            document.getElementById('zoom-in').addEventListener('click', function() {
+                if (zoomLevel < 2) {
+                    zoomLevel += 0.2;
+                    document.getElementById('map-area').style.transform = `scale(${zoomLevel})`;
+                }
+            });
+
+            document.getElementById('zoom-out').addEventListener('click', function() {
+                if (zoomLevel > 0.6) {
+                    zoomLevel -= 0.2;
+                    document.getElementById('map-area').style.transform = `scale(${zoomLevel})`;
+                }
+            });
+
+            // 树型目录交互
+            document.querySelectorAll('.tree-node').forEach(node => {
+                node.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // 移除其他节点的激活状态
+                    document.querySelectorAll('.tree-node').forEach(n => n.classList.remove('active'));
+                    // 添加当前节点的激活状态
+                    this.classList.add('active');
+                    
+                    // 根据节点类型过滤设备
+                    const deviceId = this.getAttribute('data-device');
+                    const type = this.getAttribute('data-type');
+                    const block = this.getAttribute('data-block');
+                    
+                    // 过滤显示设备标记
+                    filterDeviceMarkers(deviceId, type, block);
+                });
+            });
+
+            // 过滤设备标记
+            function filterDeviceMarkers(deviceId, type, block) {
+                const markers = document.querySelectorAll('.device-marker');
+                markers.forEach(marker => {
+                    marker.style.display = 'block';
+                });
+                
+                // 这里可以实现更复杂的过滤逻辑
+            }
+
+            // 初始化设备标记
+            generateDeviceMarkers();
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initData();
+            setupPageNavigation();
+            setupLogin();
+            setupDeviceManagement();
+            setupUserManagement();
+            setupDeviceOperation();
+            updateStats();
+        });
+    </script>
+</body>
+</html>
